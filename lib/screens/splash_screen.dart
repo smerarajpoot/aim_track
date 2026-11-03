@@ -1,7 +1,11 @@
-
 import 'dart:async';
 import 'dart:math' as math;
+
+import 'package:aim_track/screens/home_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+
+import 'login.dart';
 
 const Color electricBlue = Color(0xFF168BFF);
 const Color backgroundColor = Color(0xFF080B12);
@@ -27,7 +31,6 @@ class _SplashScreenState extends State<SplashScreen>
   void initState() {
     super.initState();
 
-    
     _introController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
@@ -38,14 +41,8 @@ class _SplashScreenState extends State<SplashScreen>
       curve: Curves.easeIn,
     );
 
-    _scaleAnimation = Tween<double>(
-      begin: 0.75,
-      end: 1.0,
-    ).animate(
-      CurvedAnimation(
-        parent: _introController,
-        curve: Curves.easeOutBack,
-      ),
+    _scaleAnimation = Tween<double>(begin: 0.75, end: 1.0).animate(
+      CurvedAnimation(parent: _introController, curve: Curves.easeOutBack),
     );
 
     _pulseController = AnimationController(
@@ -55,20 +52,29 @@ class _SplashScreenState extends State<SplashScreen>
 
     _introController.forward();
 
-    _navigationTimer = Timer(
-      const Duration(seconds: 4),
-      _openHomeScreen,
-    );
+    _navigationTimer = Timer(const Duration(seconds: 1), _routeUser);
+  }
+  void _routeUser() {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user== null) {
+      _openLogin();
+    }
+    else {
+      _openHome();
+    }
   }
 
-  void _openHomeScreen() {
+  void _openHome() {
+    if (!mounted) return;
+    Navigator.of(context)
+        .pushReplacement(MaterialPageRoute(builder: (_) => const HomeScreen()));
+  }
+
+  void _openLogin() {
     if (!mounted) return;
 
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (_) => const HomeScreen(),
-      ),
-    );
+    Navigator.of(context)
+        .pushReplacement(MaterialPageRoute(builder: (_) => const Login()));
   }
 
   @override
@@ -88,10 +94,7 @@ class _SplashScreenState extends State<SplashScreen>
           gradient: RadialGradient(
             center: Alignment(0, -0.25),
             radius: 1.1,
-            colors: [
-              Color(0xFF12233B),
-              Color(0xFF080B12),
-            ],
+            colors: [Color(0xFF12233B), Color(0xFF080B12)],
           ),
         ),
         child: SafeArea(
@@ -107,19 +110,15 @@ class _SplashScreenState extends State<SplashScreen>
                     AnimatedBuilder(
                       animation: _pulseController,
                       builder: (context, child) {
-                        final glow = 0.25 +
-                            (_pulseController.value * 0.45);
+                        final glow = 0.25 + (_pulseController.value * 0.45);
 
                         return Container(
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                color: electricBlue.withValues(
-                                  alpha: glow,
-                                ),
-                                blurRadius:
-                                    20 + _pulseController.value * 18,
+                                color: electricBlue.withValues(alpha: glow),
+                                blurRadius: 20 + _pulseController.value * 18,
                                 spreadRadius: 2,
                               ),
                             ],
@@ -174,13 +173,8 @@ class _SplashScreenState extends State<SplashScreen>
                       child: LinearProgressIndicator(
                         minHeight: 3,
                         backgroundColor: Color(0xFF253044),
-                        valueColor:
-                            AlwaysStoppedAnimation<Color>(
-                          electricBlue,
-                        ),
-                        borderRadius: BorderRadius.all(
-                          Radius.circular(10),
-                        ),
+                        valueColor: AlwaysStoppedAnimation<Color>(electricBlue),
+                        borderRadius: BorderRadius.all(Radius.circular(10)),
                       ),
                     ),
 
@@ -209,19 +203,14 @@ class _SplashScreenState extends State<SplashScreen>
 class TargetLogo extends StatelessWidget {
   final double size;
 
-  const TargetLogo({
-    super.key,
-    this.size = 120,
-  });
+  const TargetLogo({super.key, this.size = 120});
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(
-        painter: TargetPainter(),
-      ),
+      child: CustomPaint(painter: TargetPainter()),
     );
   }
 }
@@ -229,10 +218,7 @@ class TargetLogo extends StatelessWidget {
 class TargetPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(
-      size.width / 2,
-      size.height / 2,
-    );
+    final center = Offset(size.width / 2, size.height / 2);
 
     final unit = size.width / 120;
 
@@ -249,17 +235,9 @@ class TargetPainter extends CustomPainter {
       ringPaint(const Color(0xFF25384D), 1.5),
     );
 
-    canvas.drawCircle(
-      center,
-      35 * unit,
-      ringPaint(electricBlue, 2.5),
-    );
+    canvas.drawCircle(center, 35 * unit, ringPaint(electricBlue, 2.5));
 
-    canvas.drawCircle(
-      center,
-      22 * unit,
-      ringPaint(electricBlue, 2),
-    );
+    canvas.drawCircle(center, 22 * unit, ringPaint(electricBlue, 2));
 
     final markPaint = Paint()
       ..color = electricBlue
@@ -284,11 +262,7 @@ class TargetPainter extends CustomPainter {
       canvas.drawLine(start, end, markPaint);
     }
 
-    canvas.drawCircle(
-      center,
-      5 * unit,
-      Paint()..color = electricBlue,
-    );
+    canvas.drawCircle(center, 5 * unit, Paint()..color = electricBlue);
 
     final accentPaint = Paint()
       ..color = const Color(0xFF5AB4FF)
@@ -297,26 +271,11 @@ class TargetPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
 
     final accentPath = Path()
-      ..moveTo(
-        center.dx + 17 * unit,
-        center.dy - 17 * unit,
-      )
-      ..lineTo(
-        center.dx + 39 * unit,
-        center.dy - 39 * unit,
-      )
-      ..lineTo(
-        center.dx + 25 * unit,
-        center.dy - 39 * unit,
-      )
-      ..moveTo(
-        center.dx + 39 * unit,
-        center.dy - 39 * unit,
-      )
-      ..lineTo(
-        center.dx + 39 * unit,
-        center.dy - 25 * unit,
-      );
+      ..moveTo(center.dx + 17 * unit, center.dy - 17 * unit)
+      ..lineTo(center.dx + 39 * unit, center.dy - 39 * unit)
+      ..lineTo(center.dx + 25 * unit, center.dy - 39 * unit)
+      ..moveTo(center.dx + 39 * unit, center.dy - 39 * unit)
+      ..lineTo(center.dx + 39 * unit, center.dy - 25 * unit);
 
     canvas.drawPath(accentPath, accentPaint);
   }
@@ -325,32 +284,4 @@ class TargetPainter extends CustomPainter {
   bool shouldRepaint(covariant TargetPainter oldDelegate) => false;
 }
 
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: backgroundColor,
-      appBar: AppBar(
-        title: const Text(
-          'AIMTRACK',
-          style: TextStyle(
-            fontWeight: FontWeight.w900,
-            letterSpacing: 2,
-          ),
-        ),
-      ),
-      body: const Center(
-        child: Text(
-          'Welcome to AimTrack',
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.bold,
-            color: electricBlue,
-          ),
-        ),
-      ),
-    );
-  }
-}
