@@ -1,50 +1,67 @@
+import 'package:aim_track/colors.dart';
+import 'package:aim_track/screens/nav_bar_components/analytics.dart';
+import 'package:aim_track/screens/nav_bar_components/home.dart';
+import 'package:aim_track/screens/nav_bar_components/profile.dart';
+import 'package:aim_track/screens/nav_bar_components/sessions.dart';
 import 'package:flutter/material.dart';
 
-const _purple = Color(0xFF4F378B);
-const _lavender = Color(0xFFE9DDFF);
-
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _index = 0;
+  final _pages = [Home(), Sessions(), Analytics(), Profile()];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: const [
-                Text('Home', style: TextStyle(fontSize: 32, color: _purple, )),
-                CircleAvatar(
-                  radius: 18,
-                  backgroundColor: _lavender,
-                  child: Icon(Icons.person_outline, color: _purple),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
+      body: IndexedStack(index: _index, children: _pages),
       floatingActionButton: IconButton(
         iconSize: 56,
+        color: AppColors.purple,
         icon: const Icon(Icons.add_circle_outline),
-        onPressed: () {
-        },
+        onPressed: () {},
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: 0,
-        indicatorColor: const Color.fromARGB(255, 121, 32, 172),
+        selectedIndex: _index,
         backgroundColor: Colors.white,
-        onDestinationSelected: (i) {
-        },
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: AppColors.lavender,
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: 12,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: selected ? AppColors.purple : AppColors.textMuted,
+          );
+        }),
+        onDestinationSelected: (i) => setState(() => _index = i),
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
-          NavigationDestination(icon: Icon(Icons.timer_outlined), label: 'Sessions'),
-          NavigationDestination(icon: Icon(Icons.bar_chart), label: 'Analytics'),
-          NavigationDestination(icon: Icon(Icons.person_outline), label: 'Profile'),
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined, color: AppColors.textMuted),
+            selectedIcon: Icon(Icons.home, color: AppColors.purple),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.timer_outlined, color: AppColors.textMuted),
+            selectedIcon: Icon(Icons.timer, color: AppColors.purple),
+            label: 'Sessions',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.bar_chart_outlined, color: AppColors.textMuted),
+            selectedIcon: Icon(Icons.bar_chart, color: AppColors.purple),
+            label: 'Analytics',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline, color: AppColors.textMuted),
+            selectedIcon: Icon(Icons.person, color: AppColors.purple),
+            label: 'Profile',
+          ),
         ],
       ),
     );
