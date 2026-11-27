@@ -1,20 +1,18 @@
 import 'package:aim_track/colors.dart';
+import 'package:aim_track/utils/chart_data.dart';
 import 'package:flutter/material.dart';
 
 class ProgressCard extends StatelessWidget {
   final String title;
-  final List<double> values;
-  final Map<int, String> labels;
+  final ChartData data;
 
-  const ProgressCard({
-    super.key,
-    required this.title,
-    required this.values,
-    required this.labels,
-  });
+  const ProgressCard({super.key, required this.title, required this.data});
 
   @override
   Widget build(BuildContext context) {
+    final values = data.values;
+    final hasData = values.any((v) => v != null);
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -42,7 +40,17 @@ class ProgressCard extends StatelessWidget {
               color: AppColors.lavender,
               borderRadius: BorderRadius.circular(8),
             ),
-            child: CustomPaint(painter: _AreaChartPainter(values)),
+            child: hasData
+                ? CustomPaint(painter: _AreaChartPainter(values))
+                : Center(
+                    child: Text(
+                      data.emptyMessage,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ),
           ),
           const SizedBox(height: 6),
           LayoutBuilder(
@@ -52,7 +60,7 @@ class ProgressCard extends StatelessWidget {
                 height: 16,
                 child: Stack(
                   children: [
-                    for (final entry in labels.entries)
+                    for (final entry in data.labels.entries)
                       Positioned(
                         left: slot * entry.key + slot / 2 - 12,
                         width: 24,
@@ -77,55 +85,62 @@ class ProgressCard extends StatelessWidget {
 }
 
 class _AreaChartPainter extends CustomPainter {
-  final List<double> values;
+  final List<double?> values;
   _AreaChartPainter(this.values);
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (values.length < 2) return;
+    final indices = [
+      for (int i = 0; i < values.length; i++)
+        if (values[i] != null) i,
+    ];
+    if (indices.isEmpty) return;
 
-    final minV = values.reduce((a, b) => a < b ? a : b);
-    final maxV = values.reduce((a, b) => a > b ? a : b);
-    final range = (maxV - minV) == 0 ? 1.0 : (maxV - minV);
+    final present = [for (final i in indices) values[i]!];
+    final minV = present.reduce((a, b) => a < b ? a : b);
+    final maxV = present.reduce((a, b) => a > b ? a : b);
+    final spread = maxV - minV;
+    final range = spread < 10 ? 10.0 : spread;
+    final low = minV - (range - spread) / 2;
 
     const topPad = 14.0;
     const bottomPad = 4.0;
     final chartH = size.height - topPad - bottomPad;
     final slot = size.width / values.length;
 
-    final points = <Offset>[
-      for (int i = 0; i < values.length; i++)
+    final points = [
+      for (final i in indices)
         Offset(
           slot * i + slot / 2,
-          topPad + chartH * (1 - (values[i] - minV) / range),
+          topPad + chartH * (1 - (values[i]! - low) / range),
         ),
     ];
 
-    final line = Path()..moveTo(0, points.first.dy);
-    for (final p in points) {
-      line.lineTo(p.dx, p.dy);
+    if (points.length > 1) {
+      final line = Path()..moveTo(points.first.dx, points.first.dy);
+      for (final p in points.skip(1)) {
+        line.lineTo(p.dx, p.dy);
+      }
+
+      final area = Path.from(line)
+        ..lineTo(points.last.dx, size.height)
+        ..lineTo(points.first.dx, size.height)
+        ..close();
+
+      canvas.drawPath(
+        area,
+        Paint()..color = AppColors.purple.withValues(alpha: 0.85),
+      );
+      canvas.drawPath(
+        line,
+        Paint()
+          ..color = AppColors.purple
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
     }
-    line.lineTo(size.width, points.last.dy);
 
-    final area = Path.from(line)
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-
-    canvas.drawPath(
-      area,
-      Paint()..color = AppColors.purple.withValues(alpha: 0.85),
-    );
-
-    canvas.drawPath(
-      line,
-      Paint()
-        ..color = AppColors.purple
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2,
-    );
-
-    final best = points[values.indexOf(maxV)];
+    final best = points[present.indexOf(maxV)];
     canvas.drawCircle(best, 4, Paint()..color = Colors.white);
     canvas.drawCircle(
       best,

@@ -21,12 +21,12 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: IndexedStack(index: _index, children: _pages),
-      floatingActionButton: IconButton(
-        iconSize: 56,
-        color: AppColors.purple,
-        icon: const Icon(Icons.add_circle_outline),
-        onPressed: () {},
-      ),
+      // floatingActionButton: IconButton(
+      //   iconSize: 56,
+      //   color: AppColors.purple,
+      //   icon: const Icon(Icons.add_circle_outline),
+      //   onPressed: () {},
+      // ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         backgroundColor: Colors.white,

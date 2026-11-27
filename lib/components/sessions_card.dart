@@ -9,12 +9,12 @@ class SessionsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return Material(
+      color: AppColors.cardFill,
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: AppColors.cardFill,
-        border: Border.all(color: AppColors.outline),
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: AppColors.outline),
       ),
       child: Column(
         children: [
