@@ -75,6 +75,11 @@ class _HomeState extends State<Home> {
               icon: const Icon(Icons.add_circle_outline),
               onPressed: () {
                 showModalBottomSheet(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(20.0),
+                    ),
+                  ),
                   context: context,
                   isScrollControlled: true,
                   backgroundColor: Colors.white,
