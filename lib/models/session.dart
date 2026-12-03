@@ -4,7 +4,7 @@ class Session {
     final TrackDistance trackDistance;
     final DateTime dateTime;
     final int durationMinutes;
-    final int score;
+    final num score;
     final int maxScore;
     final String notes;
     const Session({
@@ -26,7 +26,7 @@ class Session {
       // DateTimes are stored as ISO 8601 strings
       dateTime: DateTime.parse(json['dateTime'] as String),
       durationMinutes: (json['durationMinutes'] as num).toInt(),
-      score: (json['score'] as num).toInt(),
+      score: (json['score'] as num).toDouble(),
       maxScore: (json['maxScore'] as num).toInt(),
       notes: (json['notes'] as String?) ?? "",
     );

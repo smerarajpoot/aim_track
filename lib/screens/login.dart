@@ -48,6 +48,30 @@ class _LoginState extends State<Login> {
         return 'Sign in failed ($code).';
     }
   }
+  Future<void> _googleLogin() async {
+
+    setState(() => _isLoading = true);
+
+    try {
+      final provider = GoogleAuthProvider();
+      final creds = await FirebaseAuth.instance.signInWithProvider(provider);
+
+      if (!mounted) return;
+
+      _showMessage('Logged in as ${creds.user?.email }');
+
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => const HomeScreen()
+      ),
+);
+    } on FirebaseAuthException catch (e) {
+      if (mounted) _showMessage(_friendlyError(e.code));
+    } catch (_) {
+      if (mounted) _showMessage('Something went wrong. Please try again.');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }    
+  }
 
   Future<void> _login() async {
     final email = _emailController.text.trim();
@@ -229,6 +253,37 @@ class _LoginState extends State<Login> {
                             )
                           : const Text(
                               'Sign In',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                    ),
+                  ),
+                   const SizedBox(height: 4),
+                  SizedBox(
+                    height: 54,
+                    child: ElevatedButton(
+                      onPressed: _isLoading ? null : _googleLogin,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: blue,
+                        foregroundColor: Colors.white,
+                        disabledBackgroundColor: blue,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: _isLoading
+                          ? const SizedBox(
+                              height: 22,
+                              width: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                color: Colors.white,
+                              ),
+                            )
+                          : const Text(
+                              'Google Sign In',
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,

@@ -180,12 +180,14 @@ class _AddSessionSheetState extends State<AddSessionSheet> {
                     Expanded(
                       child: TextFormField(
                         controller: _scoreCtrl,
-                        keyboardType: TextInputType.number,
-                        decoration: const InputDecoration(
-                          labelText: 'Score',
-                          border: OutlineInputBorder(),
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
                         ),
-                        validator: _requiredInt,
+                        validator: (v) {
+                          final value = double.tryParse(v ?? '');
+                          if (value == null) return 'Enter a valid score';
+                          return null;
+                        },
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -200,7 +202,7 @@ class _AddSessionSheetState extends State<AddSessionSheet> {
                         validator: (v) {
                           final base = _requiredInt(v);
                           if (base != null) return base;
-                          final score = int.tryParse(_scoreCtrl.text);
+                          final score = double.tryParse(_scoreCtrl.text);
                           if (score != null && score > int.parse(v!)) {
                             return 'Must be ≥ score';
                           }

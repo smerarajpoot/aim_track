@@ -45,7 +45,7 @@ class _ProfileState extends State<Profile> {
 
   String _bestScore(List<Session>? sessions, TrackDistance distance) {
     if (sessions == null) return '–';
-    int? best;
+    num? best;
     for (final s in sessions) {
       if (s.trackDistance != distance) continue;
       if (best == null || s.score > best) best = s.score;
