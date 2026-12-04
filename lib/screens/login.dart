@@ -13,6 +13,9 @@ class Login extends StatefulWidget {
 class _LoginState extends State<Login> {
   bool _isLoading = false;
   bool _showPassword = false;
+  bool _isGoogleLoading = false;
+
+  bool get _busy => _isLoading || _isGoogleLoading;
 
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
@@ -44,33 +47,40 @@ class _LoginState extends State<Login> {
         return 'Too many attempts. Please try again later.';
       case 'network-request-failed':
         return 'No internet connection.';
+      case 'account-exists-with-different-credential':
+        return 'An account already exists with this email using a different sign-in method.';
       default:
         return 'Sign in failed ($code).';
     }
   }
   Future<void> _googleLogin() async {
-
-    setState(() => _isLoading = true);
+    setState(() => _isGoogleLoading = true);
 
     try {
-      final provider = GoogleAuthProvider();
-      final creds = await FirebaseAuth.instance.signInWithProvider(provider);
+      final credential =
+          await FirebaseAuth.instance.signInWithProvider(GoogleAuthProvider());
 
       if (!mounted) return;
 
-      _showMessage('Logged in as ${creds.user?.email }');
+      _showMessage('Logged in as ${credential.user?.email}');
 
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const HomeScreen()
-      ),
-);
+        MaterialPageRoute(builder: (_) => const HomeScreen()),
+      );
     } on FirebaseAuthException catch (e) {
-      if (mounted) _showMessage(_friendlyError(e.code));
+      const cancelled = [
+        'canceled',
+        'web-context-canceled',
+        'web-context-cancelled',
+      ];
+      if (mounted && !cancelled.contains(e.code)) {
+        _showMessage(_friendlyError(e.code));
+      }
     } catch (_) {
       if (mounted) _showMessage('Something went wrong. Please try again.');
     } finally {
-      if (mounted) setState(() => _isLoading = false);
-    }    
+      if (mounted) setState(() => _isGoogleLoading = false);
+    }
   }
 
   Future<void> _login() async {
@@ -214,7 +224,9 @@ class _LoginState extends State<Login> {
                     controller: _passwordController,
                     obscureText: !_showPassword,
                     textInputAction: TextInputAction.done,
-                    onSubmitted: (_) => _isLoading ? null : _login(),
+                    onSubmitted: (_) {
+                      if (!_busy) _login();
+                    },
                     decoration: fieldDecoration('••••••••••••'),
                   ),
 
@@ -233,7 +245,7 @@ class _LoginState extends State<Login> {
                   SizedBox(
                     height: 54,
                     child: ElevatedButton(
-                      onPressed: _isLoading ? null : _login,
+                      onPressed: _busy ? null : _login,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: blue,
                         foregroundColor: Colors.white,
@@ -260,43 +272,12 @@ class _LoginState extends State<Login> {
                             ),
                     ),
                   ),
-                   const SizedBox(height: 4),
-                  SizedBox(
-                    height: 54,
-                    child: ElevatedButton(
-                      onPressed: _isLoading ? null : _googleLogin,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: blue,
-                        foregroundColor: Colors.white,
-                        disabledBackgroundColor: blue,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: _isLoading
-                          ? const SizedBox(
-                              height: 22,
-                              width: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.5,
-                                color: Colors.white,
-                              ),
-                            )
-                          : const Text(
-                              'Google Sign In',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                    ),
-                  ),
 
                   const SizedBox(height: 14),
                   SizedBox(
                     height: 54,
                     child: OutlinedButton(
-                      onPressed: _isLoading
+                      onPressed: _busy
                           ? null
                           : () {
                               Navigator.of(context).push(
@@ -319,6 +300,65 @@ class _LoginState extends State<Login> {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  const Row(
+                    children: [
+                      Expanded(child: Divider(color: Color(0xFFE0E4EA))),
+                      Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 12),
+                        child: Text('or', style: TextStyle(color: grey)),
+                      ),
+                      Expanded(child: Divider(color: Color(0xFFE0E4EA))),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    height: 54,
+                    child: OutlinedButton(
+                      onPressed: _busy ? null : _googleLogin,
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: Colors.black87,
+                        side: const BorderSide(color: Color(0xFFDADCE0)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: _isGoogleLoading
+                          ? const SizedBox(
+                              height: 22,
+                              width: 22,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2.5,
+                                color: blue,
+                              ),
+                            )
+                          : Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  'assets/images/google_icon.png',
+                                  height: 22,
+                                  width: 22,
+                                  errorBuilder: (context, error, stack) =>
+                                      const Icon(
+                                        Icons.account_circle_outlined,
+                                        size: 22,
+                                        color: grey,
+                                      ),
+                                ),
+                                const SizedBox(width: 12),
+                                const Text(
+                                  'Continue with Google',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            ),
                     ),
                   ),
 

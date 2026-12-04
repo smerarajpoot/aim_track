@@ -15,7 +15,7 @@ class SessionDetails extends StatelessWidget {
       ('Date', formatFullDate(session.dateTime)),
       ('Time', formatTime(session.dateTime)),
       ('Duration', '${session.durationMinutes} min'),
-      ('Score', '${session.score} / ${session.maxScore}'),
+      ('Score', '${session.score.toStringAsFixed(1)} / ${session.maxScore}'),
     ];
 
     return Scaffold(

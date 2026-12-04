@@ -15,7 +15,7 @@ class ChartData {
 
 const _weekInitials = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
-void _keepBest(List<double?> values, int index, int score) {
+void _keepBest(List<double?> values, int index, num score) {
   final current = values[index];
   if (current == null || score > current) values[index] = score.toDouble();
 }
