@@ -184,7 +184,7 @@ class _AddSessionSheetState extends State<AddSessionSheet> {
                           decimal: true,
                         ),
                          decoration: const InputDecoration(
-                          labelText: 'Max score',
+                          labelText: 'Score',
                           border: OutlineInputBorder(),
                          ),
                         validator: (v) {
