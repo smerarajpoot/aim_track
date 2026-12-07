@@ -362,13 +362,13 @@ class _LoginState extends State<Login> {
                     ),
                   ),
 
-                  const SizedBox(height: 30),
-                  const Text(
-                    'By continuing, you agree to our Terms of Service and Privacy Policy.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: grey, fontSize: 14, height: 1.3),
-                  ),
-                  const SizedBox(height: 24),
+                  // const SizedBox(height: 30),
+                  // const Text(
+                  //   'By continuing, you agree to our Terms of Service and Privacy Policy.',
+                  //   textAlign: TextAlign.center,
+                  //   style: TextStyle(color: grey, fontSize: 14, height: 1.3),
+                  // ),
+                  // const SizedBox(height: 24),
                 ],
               ),
             ),
