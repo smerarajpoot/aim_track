@@ -79,7 +79,7 @@ class _AddSessionSheetState extends State<AddSessionSheet> {
         trackDistance: _distance,
         dateTime: _dateTime,
         durationMinutes: int.parse(_durationCtrl.text),
-        score: int.parse(_scoreCtrl.text),
+        score: double.parse(_scoreCtrl.text),
         maxScore: int.parse(_maxScoreCtrl.text),
         notes: _notesCtrl.text.trim(),
       );
