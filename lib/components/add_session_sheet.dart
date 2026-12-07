@@ -183,6 +183,10 @@ class _AddSessionSheetState extends State<AddSessionSheet> {
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
+                         decoration: const InputDecoration(
+                          labelText: 'Max score',
+                          border: OutlineInputBorder(),
+                         ),
                         validator: (v) {
                           final value = double.tryParse(v ?? '');
                           if (value == null) return 'Enter a valid score';
